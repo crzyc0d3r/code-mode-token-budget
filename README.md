@@ -1,10 +1,9 @@
-# code-mode-token-budget
+# Comparing token budgets for agent tool calls
 
-An offline, fully deterministic demo of why "MCP vs CLI" was the wrong
-question for agent tooling — and what "code mode" actually buys. It runs one
-fixed workflow ("read a sales-call transcript, find the matching CRM account,
-attach a summary note") under three tool-calling strategies and prints an
-itemized token ledger for each.
+Run a fixed task under three tool-calling strategies. Each strategy
+reads a sales-call transcript, finds the matching CRM account and
+attaches a summary note. Compare the itemized token ledgers to see
+what enters the model's context.
 
 No API keys, no network, no model calls: a `len(text) // 4` token
 approximation over realistic mock schemas and payloads. Absolute numbers are
@@ -25,7 +24,7 @@ lines; loops, filtering, and summarization happen in the runtime instead of
 round-tripping through the model. Neither MCP nor the CLI "wins" — they stop
 being the runtime and become the primitives the runtime composes.
 
-## CODE MAP
+## Code map
 
 | File | Responsibility |
 | --- | --- |
@@ -36,18 +35,7 @@ being the runtime and become the primitives the runtime composes.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    C[catalog.py<br/>18 schemas + fake payloads] --> A[Strategy A<br/>upfront loading]
-    C --> B[Strategy B<br/>shell only]
-    C --> M[Strategy C<br/>code mode]
-    A --> L1[Ledger]
-    B --> L2[Ledger]
-    M --> L3[Ledger]
-    L1 --> R[main.py<br/>comparison table + savings]
-    L2 --> R
-    L3 --> R
-```
+![Comparing token budgets for agent tool calls workflow from catalog.py to main.py](docs/architecture.svg)
 
 ## Run it
 
